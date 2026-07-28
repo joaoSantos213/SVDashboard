@@ -1,0 +1,16 @@
+# Node
+node_modules/
+dist/
+.env
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+appsettings.Development.json
+
+# IDEs
+.vscode/
+.idea/
+*.swp

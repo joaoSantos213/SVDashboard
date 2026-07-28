@@ -1,4 +1,5 @@
 using Dashboard.Api.Data;
+using Dashboard.Api.Hubs;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR(); // Register SignalR
 
 // Register Background Services
 builder.Services.AddHostedService<Dashboard.Api.Services.MonitoringService>();
@@ -31,5 +33,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<MonitorHub>("/monitorHub"); // Expose SignalR endpoint
 
 app.Run();

@@ -1,7 +1,9 @@
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using Dashboard.Api.Data;
+using Dashboard.Api.Hubs;
 using Dashboard.Api.Models;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dashboard.Api.Services;
@@ -10,12 +12,14 @@ public class MonitoringService : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<MonitoringService> _logger;
+    private readonly IHubContext<MonitorHub> _hubContext;
     private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(30);
 
-    public MonitoringService(IServiceProvider serviceProvider, ILogger<MonitoringService> logger)
+    public MonitoringService(IServiceProvider serviceProvider, ILogger<MonitoringService> logger, IHubContext<MonitorHub> hubContext)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _hubContext = hubContext;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -62,9 +66,10 @@ public class MonitoringService : BackgroundService
         bool isOnlineNow = await PingHostAsync(machine.IpAddress);
 
         machine.IsOnline = isOnlineNow;
+        bool stateChanged = wasOnline != isOnlineNow;
 
         // Grava no log de histórico caso o estado mude
-        if (wasOnline != isOnlineNow)
+        if (stateChanged)
         {
             context.UptimeLogs.Add(new UptimeLog
             {
@@ -91,6 +96,9 @@ public class MonitoringService : BackgroundService
                 service.IsOnline = false;
             }
         }
+
+        // Push real-time update to React frontend
+        await _hubContext.Clients.All.SendAsync("MachineStatusChanged", machine, stoppingToken);
     }
 
     private async Task ProcessServiceAsync(Service service)

@@ -41,7 +41,6 @@ namespace Dashboard.Api.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("MacAddress")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
@@ -49,9 +48,6 @@ namespace Dashboard.Api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("MacAddress")
-                        .IsUnique();
 
                     b.ToTable("Machines");
                 });

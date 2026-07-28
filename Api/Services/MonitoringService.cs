@@ -121,9 +121,25 @@ public class MonitoringService : BackgroundService
             PingReply reply = await pinger.SendPingAsync(ipAddress, 2000);
             return reply.Status == IPStatus.Success;
         }
-        catch
+        catch (Exception ex)
         {
-            return false;
+            _logger.LogWarning($"Native ping failed for {ipAddress} (Permission denied on Linux?). Trying fallback...");
+            try
+            {
+                using var process = new System.Diagnostics.Process();
+                process.StartInfo.FileName = "ping";
+                // -c 1 = 1 packet, -W 2 = 2s timeout
+                process.StartInfo.Arguments = $"-c 1 -W 2 {ipAddress}";
+                process.StartInfo.UseShellExecute = false;
+                process.StartInfo.CreateNoWindow = true;
+                process.Start();
+                await process.WaitForExitAsync();
+                return process.ExitCode == 0;
+            }
+            catch 
+            {
+                return false;
+            }
         }
     }
 

@@ -20,7 +20,7 @@ namespace Dashboard.Api.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
                     IpAddress = table.Column<string>(type: "text", nullable: false),
-                    MacAddress = table.Column<string>(type: "text", nullable: false),
+                    MacAddress = table.Column<string>(type: "text", nullable: true),
                     Icon = table.Column<string>(type: "text", nullable: true),
                     IsOnline = table.Column<bool>(type: "boolean", nullable: false)
                 },
@@ -86,12 +86,6 @@ namespace Dashboard.Api.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Machines_MacAddress",
-                table: "Machines",
-                column: "MacAddress",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Services_MachineId",

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Dashboard.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260728155904_InitialCreate")]
+    [Migration("20260728165924_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -44,7 +44,6 @@ namespace Dashboard.Api.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("MacAddress")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
@@ -52,9 +51,6 @@ namespace Dashboard.Api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("MacAddress")
-                        .IsUnique();
 
                     b.ToTable("Machines");
                 });

@@ -7,14 +7,12 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Note: For now, pointing directly to localhost:5000 API for development.
   const API_URL = 'http://localhost:5000/api';
   const HUB_URL = 'http://localhost:5000/monitorHub';
 
   useEffect(() => {
     fetchMachines();
     
-    // Setup SignalR Connection
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(HUB_URL)
       .withAutomaticReconnect()
@@ -34,18 +32,20 @@ const Dashboard = () => {
   }, []);
 
   const fetchMachines = async () => {
+    setLoading(true);
     try {
-      // Mock data for initial UI presentation
-      // (When API is ready and CORS is configured, we switch this to a real fetch)
-      const mockData = [
-        { id: 1, name: 'Proxmox Master', ipAddress: '192.168.1.10', macAddress: 'AA:BB:CC:DD:EE:01', isOnline: true, icon: '🖥️' },
-        { id: 2, name: 'Backup NAS', ipAddress: '192.168.1.15', macAddress: 'AA:BB:CC:DD:EE:02', isOnline: false, icon: '💾' },
-        { id: 3, name: 'Home Assistant', ipAddress: '192.168.1.20', macAddress: 'AA:BB:CC:DD:EE:03', isOnline: true, icon: '🏠' }
-      ];
-      setMachines(mockData);
-      setLoading(false);
+      const response = await fetch(`${API_URL}/machines`);
+      if (response.ok) {
+        const data = await response.json();
+        setMachines(data);
+        setError(null);
+      } else {
+        setError('Falha ao obter máquinas do backend.');
+      }
     } catch (err) {
-      setError('Failed to fetch machines');
+      console.error(err);
+      setError('Erro ao conectar ao Backend. Garante que a API está a correr.');
+    } finally {
       setLoading(false);
     }
   };
@@ -59,7 +59,6 @@ const Dashboard = () => {
   };
 
   if (loading) return <div>A carregar dashboard...</div>;
-  if (error) return <div style={{ color: 'var(--status-offline)' }}>{error}</div>;
 
   return (
     <div>
@@ -69,6 +68,12 @@ const Dashboard = () => {
           ↻ Atualizar
         </button>
       </div>
+      
+      {error && <div style={{ color: 'var(--status-offline)', marginTop: '1rem', padding: '1rem', border: '1px solid var(--status-offline)', borderRadius: '8px' }}>{error}</div>}
+
+      {!error && machines.length === 0 && (
+        <p style={{ marginTop: '2rem', color: 'var(--text-muted)' }}>Sem dispositivos. Vai às Definições para adicionar máquinas à rede.</p>
+      )}
 
       <div className="grid-dashboard">
         {machines.map((machine) => (

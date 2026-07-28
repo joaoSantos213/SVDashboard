@@ -21,9 +21,5 @@ public class AppDbContext : DbContext
             .WithOne(s => s.Machine)
             .HasForeignKey(s => s.MachineId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<Machine>()
-            .HasIndex(m => m.MacAddress)
-            .IsUnique();
     }
 }

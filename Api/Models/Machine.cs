@@ -7,7 +7,7 @@ public class Machine
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string IpAddress { get; set; } = string.Empty;
-    public string MacAddress { get; set; } = string.Empty;
+    public string? MacAddress { get; set; }
     public string? Icon { get; set; }
     
     public bool IsOnline { get; set; }

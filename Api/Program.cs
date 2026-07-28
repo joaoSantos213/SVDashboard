@@ -9,7 +9,19 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddControllers();
-builder.Services.AddSignalR(); // Register SignalR
+builder.Services.AddSignalR();
+
+// Enable CORS so the React app can talk to the API
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.SetIsOriginAllowed(_ => true) // Allow any origin for local dev
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials(); // SignalR needs this
+    });
+});
 
 // Register Background Services
 builder.Services.AddHostedService<Dashboard.Api.Services.MonitoringService>();
@@ -22,17 +34,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+app.UseCors("AllowAll");
 
 app.UseAuthorization();
 app.MapControllers();
-app.MapHub<MonitorHub>("/monitorHub"); // Expose SignalR endpoint
+app.MapHub<MonitorHub>("/monitorHub");
 
 app.Run();

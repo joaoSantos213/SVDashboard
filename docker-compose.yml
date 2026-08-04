@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   db:
@@ -12,6 +11,28 @@ services:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ./Api
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "5000:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=db;Database=DashboardDb;Username=postgres;Password=postgres
+    depends_on:
+      - db
+
+  ui:
+    build:
+      context: ./UI
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
 
 volumes:
   db_data:

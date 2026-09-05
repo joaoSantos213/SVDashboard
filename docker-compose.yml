@@ -1,7 +1,7 @@
 
 services:
   db:
-    image: postgres:15-alpine
+    image: docker.io/library/postgres:15-alpine
     restart: always
     environment:
       POSTGRES_USER: postgres
@@ -17,10 +17,10 @@ services:
       context: ./Api
       dockerfile: Dockerfile
     restart: always
-    ports:
-      - "5000:8080"
+    network_mode: "host"
     environment:
-      - ConnectionStrings__DefaultConnection=Host=db;Database=DashboardDb;Username=postgres;Password=postgres
+      - ConnectionStrings__DefaultConnection=Host=localhost;Database=DashboardDb;Username=postgres;Password=postgres
+      - ASPNETCORE_URLS=http://+:5000
     depends_on:
       - db
 
@@ -31,6 +31,16 @@ services:
     restart: always
     ports:
       - "3000:80"
+    depends_on:
+      - api
+
+  scraper:
+    build:
+      context: ./Scraper
+      dockerfile: Dockerfile
+    restart: always
+    network_mode: "host"
+    env_file: .env
     depends_on:
       - api
 

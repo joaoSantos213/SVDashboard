@@ -62,8 +62,8 @@ const Dashboard = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>Dispositivos</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid var(--glass-border)' }}>
+        <h2 style={{ margin: 0, fontSize: '1.8rem' }}>Dispositivos</h2>
         <button className="btn btn-primary" onClick={fetchMachines}>
           ↻ Atualizar
         </button>

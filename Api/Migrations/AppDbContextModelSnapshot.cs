@@ -17,7 +17,7 @@ namespace Dashboard.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.29")
+                .HasAnnotation("ProductVersion", "8.0.30")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -81,6 +81,34 @@ namespace Dashboard.Api.Migrations
                     b.HasIndex("MachineId");
 
                     b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("Dashboard.Api.Models.TrafficLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("DownloadBytesDelta")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RawTotalReceived")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RawTotalSent")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UploadBytesDelta")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrafficLogs");
                 });
 
             modelBuilder.Entity("Dashboard.Api.Models.UptimeLog", b =>

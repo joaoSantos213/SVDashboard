@@ -11,27 +11,27 @@ const MachineCard = ({ machine, onWake }) => {
 
   return (
     <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '1.25rem', margin: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <h3 style={{ fontSize: '1.6rem', margin: 0, lineHeight: 1.2 }}>
           {machine.icon && <span style={{ marginRight: '0.5rem' }}>{machine.icon}</span>}
           {machine.name}
         </h3>
-        <span className={`status-dot ${machine.isOnline ? 'status-online' : 'status-offline'}`} title={machine.isOnline ? 'Online' : 'Offline'} />
       </div>
       
-      <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-        <p><strong>IP:</strong> {machine.ipAddress}</p>
-        <p><strong>MAC:</strong> {machine.macAddress}</p>
+      <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+        <p><strong>IP:</strong> <span style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{machine.ipAddress || 'Não configurado'}</span></p>
+        <p><strong>MAC:</strong> <span style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{machine.macAddress || 'Desconhecido'}</span></p>
       </div>
 
       <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.875rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem', fontWeight: '500' }}>
+          <span className={`status-dot ${machine.isOnline ? 'status-online' : 'status-offline'}`} title={machine.isOnline ? 'Online' : 'Offline'} />
           {machine.isOnline ? (
-            <span style={{ color: 'var(--status-online)' }}>Serviços Ativos</span>
+            <span style={{ color: 'var(--status-online)' }}>Online</span>
           ) : (
-            <span style={{ color: 'var(--status-offline)' }}>Desligado</span>
+            <span style={{ color: 'var(--text-muted)' }}>Desligado</span>
           )}
-        </span>
+        </div>
         
         {!machine.isOnline && (
           <button className="btn btn-wol" onClick={handleWake} disabled={isWaking}>

@@ -1,28 +1,40 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
+import UpnpReadings from './pages/UpnpReadings';
 
 function App() {
+  const getNavStyle = ({ isActive }) => ({
+    textDecoration: 'none',
+    border: isActive ? '1px solid transparent' : '1px solid var(--glass-border)',
+    color: isActive ? '#fff' : 'var(--text-main)'
+  });
+
+  const getNavClass = ({ isActive }) => isActive ? "btn btn-primary" : "btn";
+
   return (
     <BrowserRouter>
-      <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header style={{ marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid #1e293b', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 style={{ fontSize: '2.5rem', background: 'linear-gradient(to right, #60a5fa, #34d399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: 0 }}>
+          <h1 style={{ fontSize: '2.5rem', color: '#e2e8f0', margin: 0 }}>
             Network Dashboard
           </h1>
-          <p style={{ color: 'var(--text-muted)', margin: 0, marginTop: '0.5rem' }}>Proxmox Monitor & Wake-on-LAN</p>
+          <p style={{ color: 'var(--text-muted)', margin: 0, marginTop: '0.5rem' }}>Gestão e Monitorização da Rede Local</p>
         </div>
         <nav style={{ display: 'flex', gap: '1rem' }}>
-          <Link to="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>Dashboard</Link>
-          <Link to="/settings" className="btn" style={{ textDecoration: 'none', border: '1px solid var(--glass-border)', color: 'var(--text-main)' }}>Configurações</Link>
+          <NavLink to="/" className={getNavClass} style={getNavStyle}>Dashboard</NavLink>
+          <NavLink to="/traffic" className={getNavClass} style={getNavStyle}>Tráfego de Internet</NavLink>
+          <NavLink to="/settings" className={getNavClass} style={getNavStyle}>Configurações</NavLink>
         </nav>
       </header>
       
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/traffic" element={<UpnpReadings />} />
         <Route path="/settings" element={<Settings />} />
       </Routes>
+
     </BrowserRouter>
   );
 }
